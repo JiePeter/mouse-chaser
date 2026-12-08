@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#f8f8f2" />
+    <title>Woodland Window | Interactive Wildlife for Cats and People</title>
+    <meta
+      name="description"
+      content="A fullscreen North American woodland for cats and people. Watch gray squirrels climb and bury nuts, and American crows land, walk and watch. Explore weather and daylight."
+    />
+    <link
+      rel="canonical"
+      href="https://jiepeter.github.io/mouse-chaser/en.html"
+    />
+    <link
+      rel="alternate"
+      hreflang="zh-CN"
+      href="https://jiepeter.github.io/mouse-chaser/"
+    />
+    <link
+      rel="alternate"
+      hreflang="en"
+      href="https://jiepeter.github.io/mouse-chaser/en.html"
+    />
+    <link
+      rel="alternate"
+      hreflang="x-default"
+      href="https://jiepeter.github.io/mouse-chaser/"
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Creekside Woods | Woodland Window" />
+    <meta
+      property="og:description"
+      content="Watch gray squirrels cache nuts and American crows explore the clearing in an interactive woodland window."
+    />
+    <meta
+      property="og:url"
+      content="https://jiepeter.github.io/mouse-chaser/en.html"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <span class="logo" id="logo"></span>Woodland Window
+      </div>
+      <nav>
+        <a class="language" href="./" lang="zh-CN" hreflang="zh-CN">中文</a
+        ><button id="help" class="quiet">Controls</button>
+      </nav>
+    </header>
+    <main>
+      <section class="intro">
+        <div>
+          <h1>Creekside Woods</h1>
+          <p>
+            Watch gray squirrels bury nuts among the roots and American crows
+            stroll through the clearing.
+          </p>
+        </div>
+        <button id="project" class="dark">Fullscreen</button>
+      </section>
+      <section id="stage" aria-label="Animated creekside woodland">
+        <svg
+          id="world"
+          viewBox="0 0 1200 460"
+          preserveAspectRatio="xMidYMid slice"
+          aria-label="Illustrated woodland, stream and wildlife"
+        ></svg>
+        <div class="live"><i></i><span id="status">Watching</span></div>
+        <button id="pause" class="round"></button>
+        <div class="zoom">
+          <button id="minus" aria-label="Zoom out">−</button
+          ><output id="scale">100%</output
+          ><button id="plus" aria-label="Zoom in">+</button>
+        </div>
+        <button id="exit">Exit projection</button>
+      </section>
+      <section class="panel" aria-label="Scene controls">
+        <div>
+          <h2>View</h2>
+          <div class="choices">
+            <button data-view="side"></button><button data-view="top"></button>
+          </div>
+        </div>
+        <div class="speed">
+          <h2>
+            <label for="tempo">Activity speed</label
+            ><output id="rate">1.0×</output>
+          </h2>
+          <input id="tempo" type="range" min="5" max="20" value="10" />
+        </div>
+      </section>
+      <details class="settings">
+        <summary>Observation settings</summary>
+        <div class="environment">
+          <div>
+            <h2>Wildlife group</h2>
+            <div class="choices">
+              <button data-animal="mouse"></button
+              ><button data-animal="bird"></button
+              ><button data-animal="both"></button>
+            </div>
+          </div>
+
+          <label
+            >Light
+            <select id="light">
+              <option value="system">Device time</option>
+              <option value="dawn">Dawn</option>
+              <option value="day">Day</option>
+              <option value="dusk">Dusk</option>
+              <option value="night">Night</option>
+            </select></label
+          >
+          <label
+            >Simulated weather
+            <select id="weather">
+              <option value="clear">Clear</option>
+              <option value="wind">Breeze</option>
+              <option value="rain">Light rain</option>
+            </select></label
+          >
+          <label
+            >Species
+            <select id="visitor"></select
+          ></label>
+        </div>
+      </details>
+      <output id="visiting"></output>
+      <footer>
+        <span id="leaf"></span>Woodland simulation<span class="footright"
+          >Animated SVG</span
+        >
+      </footer>
+    </main>
+    <dialog>
+      <h2>Controls</h2>
+      <p>
+        Tap the scene to make a rustle. Nearby birds take flight and rodents
+        seek shelter. Ground visitors a little farther away pause to listen.
+      </p>
+      <p>
+        Device time sets the light. Wildlife visits change with the time of day.
+        Open Observation settings to choose a species or weather. Adjust
+        activity speed with the slider. Drag to pan when zoomed in.
+      </p>
+      <p>
+        Move this window to the projector display, then choose Fullscreen. Tap
+        the scene to reveal the exit button.
+      </p>
+      <p>
+        Press Space to pause, + or − to zoom, F for fullscreen, and Esc to exit.
+      </p>
+      <button class="dark" id="close">Got it</button>
+    </dialog>
+    <script src="scene.js"></script>
+    <script src="habitat.js"></script>
+    <script src="visitors.js"></script>
+    <script src="bird.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

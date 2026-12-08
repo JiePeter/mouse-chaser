@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#f8f8f2" />
+    <title>溪畔林地 · 给猫和人看的互动动物窗景 | 野趣观察室</title>
+    <meta
+      name="description"
+      content="一扇可全屏投影的北美林地动物窗景。看灰松鼠沿树干攀爬、在树根埋果，美洲乌鸦落地踱步。支持昼夜、天气、中英文和轻触互动。"
+    />
+    <link rel="canonical" href="https://jiepeter.github.io/mouse-chaser/" />
+    <link
+      rel="alternate"
+      hreflang="zh-CN"
+      href="https://jiepeter.github.io/mouse-chaser/"
+    />
+    <link
+      rel="alternate"
+      hreflang="en"
+      href="https://jiepeter.github.io/mouse-chaser/en.html"
+    />
+    <link
+      rel="alternate"
+      hreflang="x-default"
+      href="https://jiepeter.github.io/mouse-chaser/"
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="溪畔林地 · 野趣观察室" />
+    <meta
+      property="og:description"
+      content="从窗边看灰松鼠埋果、美洲乌鸦驻足。探索可全屏投影的互动林地。"
+    />
+    <meta
+      property="og:url"
+      content="https://jiepeter.github.io/mouse-chaser/"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <div class="brand"><span class="logo" id="logo"></span>野趣观察室</div>
+      <nav>
+        <a class="language" href="en.html" lang="en" hreflang="en">English</a
+        ><button id="help" class="quiet">操作指南</button>
+      </nav>
+    </header>
+    <main>
+      <section class="intro">
+        <div>
+          <h1>溪畔林地</h1>
+          <p>望向北美林缘，看灰松鼠在树根埋果，美洲乌鸦落地踱步。</p>
+        </div>
+        <button id="project" class="dark">投影全屏</button>
+      </section>
+      <section id="stage" aria-label="溪畔林地动画">
+        <svg
+          id="world"
+          viewBox="0 0 1200 460"
+          preserveAspectRatio="xMidYMid slice"
+          aria-label="手绘溪流、草地与动物"
+        ></svg>
+        <div class="live"><i></i><span id="status">观察中</span></div>
+        <button id="pause" class="round"></button>
+        <div class="zoom">
+          <button id="minus" aria-label="缩小">−</button
+          ><output id="scale">100%</output
+          ><button id="plus" aria-label="放大">+</button>
+        </div>
+        <button id="exit">退出投影</button>
+      </section>
+      <section class="panel" aria-label="场景控制">
+        <div>
+          <h2>场景视角</h2>
+          <div class="choices">
+            <button data-view="side"></button><button data-view="top"></button>
+          </div>
+        </div>
+        <div class="speed">
+          <h2>
+            <label for="tempo">活动节奏</label><output id="rate">1.0×</output>
+          </h2>
+          <input id="tempo" type="range" min="5" max="20" value="10" />
+        </div>
+      </section>
+      <details class="settings">
+        <summary>观察设置</summary>
+        <div class="environment">
+          <div>
+            <h2>观察对象</h2>
+            <div class="choices">
+              <button data-animal="mouse"></button
+              ><button data-animal="bird"></button
+              ><button data-animal="both"></button>
+            </div>
+          </div>
+
+          <label
+            >光照
+            <select id="light">
+              <option value="system">跟随系统时间</option>
+              <option value="dawn">晨光</option>
+              <option value="day">白昼</option>
+              <option value="dusk">暮色</option>
+              <option value="night">夜间</option>
+            </select></label
+          >
+          <label
+            >模拟天气
+            <select id="weather">
+              <option value="clear">晴朗</option>
+              <option value="wind">微风</option>
+              <option value="rain">细雨</option>
+            </select></label
+          >
+          <label
+            >访客
+            <select id="visitor"></select
+          ></label>
+        </div>
+      </details>
+      <output id="visiting"></output>
+      <footer>
+        <span id="leaf"></span>林地生态模拟<span class="footright"
+          >SVG 动态场景</span
+        >
+      </footer>
+    </main>
+    <dialog>
+      <h2>操作指南</h2>
+      <p>
+        轻点场景制造动静。近处的鸟会惊飞，鼠类会撤回掩体；稍远的地面访客会停下警戒。
+      </p>
+      <p>
+        系统光照使用本机小时。自然来访随昼夜改变，也可指定物种观察。天气由你选择。选择动物与视角，拖动滑块改变活动节奏。场景放大后，拖动可平移观察。
+      </p>
+      <p>
+        将浏览器移到投影所在的显示器，点击「投影全屏」。轻触画面可显示退出按钮。
+      </p>
+      <p>空格暂停或继续，＋ / − 缩放，F 切换投影，Esc 退出。</p>
+      <button class="dark" id="close">知道了</button>
+    </dialog>
+    <script src="scene.js"></script>
+    <script src="habitat.js"></script>
+    <script src="visitors.js"></script>
+    <script src="bird.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
