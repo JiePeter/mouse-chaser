@@ -30,6 +30,18 @@ function randomizer(seed) {
   return () =>
     (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296;
 }
+function localDay(date = new Date()) {
+  return (
+    date.getFullYear() * 10000 + (date.getMonth() + 1) * 100 + date.getDate()
+  );
+}
+let landscapeDay = localDay();
+function dailyRandom(layer) {
+  // Mix adjacent dates and keep each decorative layer independent.
+  let seed = landscapeDay ^ layer;
+  seed = Math.imul(seed ^ (seed >>> 16), 0x85ebca6b);
+  return randomizer(Math.imul(seed ^ (seed >>> 13), 0xc2b2ae35));
+}
 function crown(x, y, s, palette, seed) {
   const rnd = randomizer(seed),
     [dark, mid, light, accent] = palette;
@@ -63,20 +75,26 @@ function meadow() {
     s += `<path d="M${x} ${y}q${w * 0.4} -19 ${w} -5t${w * 0.7} 9q-45 16 -100 8t-60 -12" fill="${i % 2 ? "#c3d894" : "#a6c67a"}" opacity=".52"/>`;
   }
   s += '<rect width="1200" height="460" fill="url(#grain)"/>';
+  const ground = dailyRandom(101);
   for (let i = 0; i < 220; i++) {
     s += use(
       "tuft",
-      rnd() * 1200,
-      rnd() * 460,
-      0.32 + rnd() * 0.56,
-      rnd() * 28 - 14,
+      ground() * 1200,
+      ground() * 460,
+      0.32 + ground() * 0.56,
+      ground() * 28 - 14,
     );
   }
   for (let j = 0; j < 25; j++) {
-    let x = rnd() * 1200,
-      y = rnd() * 460;
+    let x = ground() * 1200,
+      y = ground() * 460;
     for (let i = 0; i < 5; i++)
-      s += use("blossom", x + rnd() * 38, y + rnd() * 19, 0.35 + rnd() * 0.34);
+      s += use(
+        "blossom",
+        x + ground() * 38,
+        y + ground() * 19,
+        0.35 + ground() * 0.34,
+      );
   }
   for (let [width, color] of [
     [126, "#9ab575"],
@@ -207,6 +225,7 @@ function topScene() {
     [1116, 234],
     [346, 434],
   ]);
+  const leaves = dailyRandom(102);
   [
     [160, 79],
     [278, 319],
@@ -217,7 +236,14 @@ function topScene() {
     [354, 428],
     [216, 108],
   ].forEach(
-    ([x, y], i) => (s += use("fallen", x, y, 0.35 + (i % 2) * 0.1, i * 51)),
+    ([x, y], i) =>
+      (s += use(
+        "fallen",
+        x + (leaves() - 0.5) * 53,
+        y + (leaves() - 0.5) * 31,
+        0.34 + leaves() * 0.24,
+        leaves() * 320,
+      )),
   );
   return [s, front];
 }
@@ -241,12 +267,21 @@ function sideScene() {
       y = 245 + Math.sin(x / 80) * 3 + rnd() * 8;
     s += `<path d="M${x} ${y}h${6 + rnd() * 23}" stroke="#c7dcb7" opacity=".53" stroke-width="1.6" stroke-linecap="round"/>`;
   }
+  const ground = dailyRandom(103);
   for (let i = 0; i < 150; i++)
     s += use(
       i % 8 ? "tuft" : "blossom",
-      rnd() * 1200,
-      294 + rnd() * 166,
-      0.4 + rnd() * 0.5,
+      ground() * 1200,
+      294 + ground() * 166,
+      0.4 + ground() * 0.5,
+    );
+  for (let i = 0; i < 18; i++)
+    s += use(
+      "fallen",
+      ground() * 1200,
+      303 + ground() * 150,
+      0.3 + ground() * 0.24,
+      ground() * 270,
     );
   s +=
     '<path d="M420 339q20-27 28-49l16-47 4 1-5 28q30-16 39-24l22-1 12-5 2 2-13 7-22 2-43 31-8 27-9 29z" fill="#816a4b"/><path d="m450 291 9-12 43-28" stroke="#b49366" stroke-width="2" fill="none"/>';

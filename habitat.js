@@ -104,7 +104,7 @@ function habitatArt(view) {
   const [sx, sy] = pos("spring"),
     [fx, fy] = pos("seeds"),
     [lx, ly] = pos("litter");
-  const rnd = randomizer(491);
+  const rnd = dailyRandom(104);
   let rear = "",
     cover = "";
   if (view === "side") {
@@ -129,12 +129,11 @@ function habitatArt(view) {
   if (view === "top")
     rear += `<path d="M134 66Q134 123 171 164l22 14" stroke="#88775d" stroke-width="15" fill="none" stroke-linecap="round"/>`;
   rear += `<ellipse cx="${dx}" cy="${dy}" rx="12" ry="17" fill="#494536" stroke="#84745c" stroke-width="3"/><path d="M${cx - 12} ${cy + 2}q9-6 24 0" stroke="#9d8960" stroke-width="2.2" fill="none"/><g id="cache-mound" opacity="0" transform="translate(${cx} ${cy})"><path d="M-12 2q8-9 19-4l8 5z" fill="#aa9062"/><ellipse cx="6" cy="0" rx="2" ry="1" fill="#837555"/></g>`;
-  for (const [x, y] of [
-    [-6, 1],
-    [7, 4],
-    [13, -4],
-  ])
-    rear += `<g transform="translate(${nx + x} ${ny + y}) rotate(24)"><ellipse rx="3" ry="4" fill="#aa7648"/><path d="M-4-1q-1-5 6-4l2 3z" fill="#70593c"/></g>`;
+  for (let i = 0; i < 5; i++) {
+    const x = nx + (rnd() - 0.5) * 38,
+      y = ny + (rnd() - 0.5) * 14;
+    rear += `<g transform="translate(${x} ${y}) rotate(${rnd() * 85 - 40})"><ellipse rx="3" ry="4" fill="#aa7648"/><path d="M-4-1q-1-5 6-4l2 3z" fill="#70593c"/></g>`;
+  }
   rear += `<g transform="translate(${sx} ${sy})"><path d="M-8-4q17-22 48-28t56 18q16 18-15 24t-77-3z" fill="#9eaf83"/><path d="M-5-3q15-18 51-23t49 17q7 13-18 17T-5-3Z" fill="#80b9b4"/><path d="M18 0q18 6 32 2m8-12q15 4 23 1" fill="none" stroke="#c2e3cf" stroke-width="2.4"/>${use("stone", 45, -32, 1.05, -5)}${use("stone", 65, -29, 0.71, 18)}<path d="M49-27q-5 3-5 11l-4 3m13-13q-4 5-4 12" stroke="#dbefe0" fill="none" stroke-width="2.2" stroke-linecap="round"/><ellipse class="ripple" cx="44" cy="-11" rx="9" ry="2.4" fill="none" stroke="#d7e9ce"/></g>`;
   rear += `<g transform="translate(${fx} ${fy})"><path d="M-39 4Q-20-14 12-7t47 11q-5 12-44 11T-39 4" fill="#b7ab78"/>`;
   for (let i = 0; i < 32; i++) {

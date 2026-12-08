@@ -119,6 +119,7 @@ const restActions = {
   hollow: "探头",
   grass: "嗅探",
 };
+const visitingOrders = new Map();
 function chooseSpecies(type, previous) {
   if (visitor !== "auto") return visitor;
   if (type === "mouse" && lighting === "night") return "deermouse";
@@ -128,7 +129,16 @@ function chooseSpecies(type, previous) {
       : lighting === "day"
         ? ["gray", "chipmunk"]
         : ["deermouse", "gray", "chipmunk"];
-  return cycle[(cycle.indexOf(previous) + 1) % cycle.length];
+  const key = cycle.join(",");
+  if (!visitingOrders.has(key)) {
+    for (let i = cycle.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [cycle[i], cycle[j]] = [cycle[j], cycle[i]];
+    }
+    visitingOrders.set(key, cycle);
+  }
+  const order = visitingOrders.get(key);
+  return order[(order.indexOf(previous) + 1) % order.length];
 }
 function actorArt(id) {
   if (id === "gray") return squirrelArt();
@@ -290,12 +300,7 @@ function step(a, dt) {
     return;
   }
   if (a.phase === "rest") {
-    if (
-      a.node === "canopy" &&
-      lighting === "night" &&
-      visitor === "auto" &&
-      animal === "both"
-    )
+    if (a.node === "canopy" && lighting === "night" && visitor === "auto")
       return;
     a.wait -= dt;
     if (a.id === "gray" && a.node === "cache" && a.carrying && a.wait < 0.85) {
@@ -478,7 +483,7 @@ function describeVisitors() {
   $("visiting").textContent =
     tr(phaseNames[lighting]) + "　" + (names.join("　/　") || tr("等待访客"));
 }
-function renderScene(previous = []) {
+function drawLandscape() {
   $("stage").dataset.angle = view;
   const [back, front] = view === "top" ? topScene() : sideScene();
   const [resources, cover] = habitatArt(view);
@@ -494,18 +499,24 @@ function renderScene(previous = []) {
     rain;
   actorsLayer = $("actors");
   trailLayer = $("tracks");
+}
+function refreshLandscape() {
+  const liveLayers = ["actors", "air", "tracks"].map((id) => $(id));
+  const mound = $("cache-mound").getAttribute("opacity");
+  drawLandscape();
+  for (const layer of liveLayers) $(layer.id).replaceWith(layer);
+  actorsLayer = $("actors");
+  trailLayer = $("tracks");
+  $("cache-mound").setAttribute("opacity", mound);
+}
+function renderScene(previous = []) {
+  drawLandscape();
   trail = [];
   subjects = [];
   for (const type of ["mouse", "bird"]) {
     if (animal !== "both" && animal !== type) continue;
     if (visitor !== "auto" && species[visitor].type !== type) continue;
-    if (
-      type === "bird" &&
-      animal === "both" &&
-      visitor === "auto" &&
-      lighting === "night"
-    )
-      continue;
+    if (type === "bird" && visitor === "auto" && lighting === "night") continue;
     const old = previous.find((a) => a.type === type);
     const id = old?.id || chooseSpecies(type);
     const initial = type === "bird" ? 1 : id === "deermouse" ? 1 : 2;
@@ -527,7 +538,7 @@ function renderScene(previous = []) {
     subjects.push(a);
     paint(a);
   }
-  follow = [subjects[0].x, subjects[0].y];
+  if (subjects.length) follow = [subjects[0].x, subjects[0].y];
   camera();
   describeVisitors();
 }
@@ -544,6 +555,10 @@ function updateVisitors() {
   $("visitor").value = visitor;
 }
 function environment() {
+  if (localDay() !== landscapeDay) {
+    landscapeDay = localDay();
+    refreshLandscape();
+  }
   const phase = $("light").value === "system" ? localPhase() : $("light").value;
   const changed = lighting !== phase;
   lighting = phase;
@@ -554,10 +569,10 @@ function environment() {
     // Let visitors finish the trip and change species only under cover.
     if (
       lighting !== "night" &&
-      animal === "both" &&
+      animal !== "mouse" &&
       !subjects.some((a) => a.type === "bird")
     ) {
-      const arriving = makeActor("chickadee", 0);
+      const arriving = makeActor(chooseSpecies("bird"), 0);
       subjects.push(arriving);
       paint(arriving);
     }
@@ -571,6 +586,9 @@ $("visitor").onchange = (e) => {
   renderScene();
 };
 setInterval(environment, 60000);
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) environment();
+});
 function camera() {
   let box = $("stage").getBoundingClientRect(),
     ratio = box.width / Math.max(1, box.height);
@@ -581,12 +599,12 @@ function camera() {
     cy = 230;
   if (view === "side" && zoom === 1) {
     world.setAttribute("preserveAspectRatio", "xMidYMid meet");
-    const frameWidth = Math.max(716, Math.min(1200, 460 * ratio));
+    const frameWidth = Math.max(940, Math.min(1200, 460 * ratio));
     const frameHeight = Math.min(460, Math.max(360, frameWidth / ratio));
     world.setAttribute(
       "viewBox",
       [
-        subjects.some((a) => a.id === "gray") ? 0 : (1200 - frameWidth) / 2,
+        0,
         (460 - frameHeight) * 0.55,
         frameWidth,
         frameHeight,
